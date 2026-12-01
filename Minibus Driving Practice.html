@@ -140,6 +140,12 @@ dl{display:grid;grid-template-columns:auto 1fr;gap:2px 14px;margin:0}dt{color:va
 const $=id=>document.getElementById(id);
 const D2R=Math.PI/180,M=12,WW=3200,WH=2400,HW=48,SW=60,FR=72,BD=28,BL=180,BT=50;
 const RB={x:1900,y:1200,ro:190,ra:125,ri:95,rf:60};
+const SMALL_RBS=[
+  {x:1000,y:700,ro:85,ra:55,ri:40,rf:30},
+  {x:2500,y:700,ro:85,ra:55,ri:40,rf:30},
+  {x:1000,y:1200,ro:85,ra:55,ri:40,rf:30},
+  {x:2500,y:1200,ro:85,ra:55,ri:40,rf:30}
+];
 const SEG=[[250,250,2950,250],[250,1200,2950,1200],[250,2150,2950,2150],[250,700,1900,700],[250,250,250,2150],[1000,250,1000,2150],[1900,250,1900,2150],[2950,250,2950,2150],[2500,1200,2500,2150]];
 const BUS={L:4.3,fo:1.0,ro:1.7,w:2.1,tr:1.8,max:38*D2R};
 const STOPS=[['Library',1450,700,0],['Market',1900,1750,90],['Harbour',2200,2150,0],['Hospital',2500,1650,270],['Station',2950,700,270],['Museum',1450,250,180],['School',250,1650,90],['Town Hall',600,1200,0]].map(([n,x,y,a])=>({n,x,y,a:a*D2R,pax:[],refill:0}));
@@ -150,7 +156,8 @@ const SKIN=['#f1c27d','#e0ac69','#c68642','#8d5524','#ffdbac'],SHIRT=['#e63946',
 const DK='#2b2d42';
 let side=1;const opt={tracks:true,circle:true,rot:true,wheels:true,sound:true};let zoom=1.5;
 const rng=s=>()=>{s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
-const isRB=(x,y)=>x===RB.x&&y===RB.y;
+const getRB=(x,y)=>{if(RB.x===x&&RB.y===y)return RB;return SMALL_RBS.find(rb=>rb.x===x&&rb.y===y)};
+const isRB=(x,y)=>getRB(x,y)!==undefined;
 const INT=[];
 for(const h of SEG)if(h[1]===h[3])for(const v of SEG)if(v[0]===v[2]){const x=v[0],y=h[1];if(x>=h[0]&&x<=h[2]&&y>=v[1]&&y<=v[3])INT.push({x,y,E:x<h[2],W:x>h[0],S:y<v[3],N:y>v[1]})}
 const sg=s=>{const h=[Math.cos(s.a),Math.sin(s.a)];return{h,n:[side*h[1],-side*h[0]]}};
@@ -158,26 +165,26 @@ const loc=(s,u,v)=>[s.x+Math.cos(s.a)*u-Math.sin(s.a)*v,s.y+Math.sin(s.a)*u+Math
 function rr(c,x,y,w,h,r){c.beginPath();c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath()}
 function disc(c,x,y,r,col){c.beginPath();c.arc(x,y,r,0,7);c.fillStyle=col;c.fill()}
 function bayPath(c,s,g){const{h,n}=sg(s),P=(u,v)=>[s.x+h[0]*u+n[0]*v,s.y+h[1]*u+n[1]*v];c.beginPath();[P(-BL/2-BT-g,HW-4),P(-BL/2-g*.4,HW+BD+g),P(BL/2+g*.4,HW+BD+g),P(BL/2+BT+g,HW-4)].forEach((p,i)=>i?c.lineTo(p[0],p[1]):c.moveTo(p[0],p[1]));c.closePath()}
-function paintSide(c,g,col){c.fillStyle=col;c.beginPath();const e=HW+SW+g;for(const[x1,y1,x2,y2]of SEG)c.rect(x1-e,y1-e,x2-x1+2*e,y2-y1+2*e);c.moveTo(RB.x+RB.ro+SW+g,RB.y);c.arc(RB.x,RB.y,RB.ro+SW+g,0,7);c.fill()}
+function paintSide(c,g,col){c.fillStyle=col;c.beginPath();const e=HW+SW+g;for(const[x1,y1,x2,y2]of SEG)c.rect(x1-e,y1-e,x2-x1+2*e,y2-y1+2*e);c.moveTo(RB.x+RB.ro+SW+g,RB.y);c.arc(RB.x,RB.y,RB.ro+SW+g,0,7);for(const rb of SMALL_RBS){c.moveTo(rb.x+rb.ro+SW+g,rb.y);c.arc(rb.x,rb.y,rb.ro+SW+g,0,7)}c.fill()}
 function paintRoad(c,g,col){
   c.fillStyle=col;c.beginPath();const e=HW+g;
   for(const[x1,y1,x2,y2]of SEG)c.rect(x1-e,y1-e,x2-x1+2*e,y2-y1+2*e);
-  c.moveTo(RB.x+RB.ro+g,RB.y);c.arc(RB.x,RB.y,RB.ro+g,0,7);c.fill();
+  c.moveTo(RB.x+RB.ro+g,RB.y);c.arc(RB.x,RB.y,RB.ro+g,0,7);
+  for(const rb of SMALL_RBS){c.moveTo(rb.x+rb.ro+g,rb.y);c.arc(rb.x,rb.y,rb.ro+g,0,7)}
+  c.fill();
   for(const s of STOPS){bayPath(c,s,g);c.fill()}
   for(const p of INT){if(isRB(p.x,p.y))continue;
     for(const sx of[-1,1])for(const sy of[-1,1]){
       if(!((sx>0?p.E:p.W)&&(sy>0?p.S:p.N)))continue;
       const cx=p.x+sx*(HW+FR),cy=p.y+sy*(HW+FR),kx=p.x+sx*e,ky=p.y+sy*e,x0=Math.min(kx,cx),y0=Math.min(ky,cy),w=Math.abs(cx-kx),h=Math.abs(cy-ky);
       c.save();c.beginPath();c.rect(x0,y0,w,h);c.clip();c.beginPath();c.rect(x0-2,y0-2,w+4,h+4);c.moveTo(cx+FR-g,cy);c.arc(cx,cy,FR-g,0,7);c.fill('evenodd');c.restore()}}
-  const al=Math.sqrt((RB.ro+RB.rf)**2-(HW+RB.rf)**2);
-  for(const[dx,dy]of[[1,0],[-1,0],[0,1],[0,-1]])for(const s of[-1,1]){
-    const px=dy*s,py=dx*s,fx=RB.x+dx*al+px*(HW+RB.rf),fy=RB.y+dy*al+py*(HW+RB.rf),ex=RB.x+dx*al+px*e,ey=RB.y+dy*al+py*e;
-    const tri=()=>{c.moveTo(RB.x,RB.y);c.lineTo(ex,ey);c.lineTo(fx,fy);c.closePath()};
-    c.save();c.beginPath();tri();c.clip();c.beginPath();tri();c.moveTo(fx+RB.rf-g,fy);c.arc(fx,fy,RB.rf-g,0,7);c.fill('evenodd');c.restore()}
+  const drawRoundaboutExits=(rb)=>{const al=Math.sqrt((rb.ro+rb.rf)**2-(HW+rb.rf)**2);for(const[dx,dy]of[[1,0],[-1,0],[0,1],[0,-1]])for(const s of[-1,1]){const px=dy*s,py=dx*s,fx=rb.x+dx*al+px*(HW+rb.rf),fy=rb.y+dy*al+py*(HW+rb.rf),ex=rb.x+dx*al+px*e,ey=rb.y+dy*al+py*e;const tri=()=>{c.moveTo(rb.x,rb.y);c.lineTo(ex,ey);c.lineTo(fx,fy);c.closePath()};c.save();c.beginPath();tri();c.clip();c.beginPath();tri();c.moveTo(fx+rb.rf-g,fy);c.arc(fx,fy,rb.rf-g,0,7);c.fill('evenodd');c.restore()}};
+  drawRoundaboutExits(RB);
+  for(const rb of SMALL_RBS)drawRoundaboutExits(rb);
 }
 // ---------- collision mask ----------
 const MS=.5,MW=WW*MS,MH=WH*MS;let mask;
-function buildMask(){const cv=document.createElement('canvas');cv.width=MW;cv.height=MH;const c=cv.getContext('2d');c.scale(MS,MS);c.fillStyle='#000';c.fillRect(0,0,WW,WH);paintSide(c,0,'#0f0');paintRoad(c,0,'#f00');disc(c,RB.x,RB.y,RB.ra,'#00f');disc(c,RB.x,RB.y,RB.ri,'#0f0');c.fillStyle='#000';for(const p of PARKED){c.save();c.translate(p.x,p.y);c.rotate(p.a);c.fillRect(-27,-11,54,22);c.restore()}mask=c.getImageData(0,0,MW,MH).data}
+function buildMask(){const cv=document.createElement('canvas');cv.width=MW;cv.height=MH;const c=cv.getContext('2d');c.scale(MS,MS);c.fillStyle='#000';c.fillRect(0,0,WW,WH);paintSide(c,0,'#0f0');paintRoad(c,0,'#f00');disc(c,RB.x,RB.y,RB.ra,'#00f');disc(c,RB.x,RB.y,RB.ri,'#0f0');for(const rb of SMALL_RBS){disc(c,rb.x,rb.y,rb.ra,'#00f');disc(c,rb.x,rb.y,rb.ri,'#0f0')}c.fillStyle='#000';for(const p of PARKED){c.save();c.translate(p.x,p.y);c.rotate(p.a);c.fillRect(-27,-11,54,22);c.restore()}mask=c.getImageData(0,0,MW,MH).data}
 function cls(x,y){if(x<0||y<0||x>=WW||y>=WH)return 0;const i=((y*MS|0)*MW+(x*MS|0))*4;return mask[i]>110?1:mask[i+2]>110?3:mask[i+1]>110?2:0}
 // ---------- city ----------
 const PARK={x:1100,y:1300,w:700,h:760},PD={x:1440,y:1690};
@@ -226,6 +233,15 @@ function buildWorld(){
   disc(c,RB.x,RB.y,RB.ri+4,'#3d3a4b');disc(c,RB.x,RB.y,RB.ri,'#7ccf5c');
   for(let i=0;i<70;i++){const an=R()*7,r=40+R()*45;disc(c,RB.x+Math.cos(an)*r,RB.y+Math.sin(an)*r,2.5+R()*2.5,['#ff6b9d','#ffd166','#fff','#c77dff'][i%4])}
   disc(c,RB.x,RB.y,35,'#3d3a4b');disc(c,RB.x,RB.y,32,'#ece4d4');disc(c,RB.x,RB.y,25,'#5ec8f2');disc(c,RB.x-6,RB.y-6,9,'#a6e6fb');disc(c,RB.x,RB.y,6,'#fff');
+  // small roundabouts
+  for(const rb of SMALL_RBS){
+    disc(c,rb.x,rb.y,rb.ra+4,'#3d3a4b');disc(c,rb.x,rb.y,rb.ra,'#c89968');c.strokeStyle='#a06e48';c.lineWidth=1.2;
+    for(let r=rb.ri+6;r<rb.ra;r+=6){c.beginPath();c.arc(rb.x,rb.y,r,0,7);c.stroke()}
+    for(let k=0;k<36;k++){const an=k*10*D2R;c.beginPath();c.moveTo(rb.x+Math.cos(an)*rb.ri,rb.y+Math.sin(an)*rb.ri);c.lineTo(rb.x+Math.cos(an)*rb.ra,rb.y+Math.sin(an)*rb.ra);c.stroke()}
+    disc(c,rb.x,rb.y,rb.ri+3,'#3d3a4b');disc(c,rb.x,rb.y,rb.ri,'#6fbf4c');
+    for(let i=0;i<30;i++){const an=R()*7,r=20+R()*20;disc(c,rb.x+Math.cos(an)*r,rb.y+Math.sin(an)*r,1.5+R()*1.5,['#ff6b9d','#ffd166','#fff','#c77dff'][i%4])}
+    disc(c,rb.x,rb.y,18,'#3d3a4b');disc(c,rb.x,rb.y,16,'#ece4d4');disc(c,rb.x,rb.y,13,'#5ec8f2');disc(c,rb.x-3,rb.y-3,5,'#a6e6fb');disc(c,rb.x,rb.y,3,'#fff');
+  }
   // park
   c.lineWidth=22;c.strokeStyle='#3d3a4b';c.beginPath();c.ellipse(PD.x,PD.y,215,160,0,0,7);c.stroke();c.lineWidth=16;c.strokeStyle='#f1e3c4';c.stroke();
   c.beginPath();c.ellipse(PD.x,PD.y,153,98,0,0,7);c.fillStyle='#3d3a4b';c.fill();c.beginPath();c.ellipse(PD.x,PD.y,150,95,0,0,7);c.fillStyle='#5ec8f2';c.fill();
