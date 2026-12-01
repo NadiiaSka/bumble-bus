@@ -299,7 +299,7 @@ function physics(dt){
   car.th+=car.v/BUS.L*Math.tan(car.steer)*dt;car.x+=car.v*M*Math.cos(car.th)*dt;car.y+=car.v*M*Math.sin(car.th)*dt;
   let solid=0,kerb=0;for(const[bx,by]of PTS){const[wx,wy]=toW(bx,by),k=cls(wx,wy);if(k===0)solid++;else if(k===2)kerb++}
   if(solid){Object.assign(car,prev);car.v*=-.25;if(Math.abs(car.v)<.3)car.v=0;if(t-lastHit>.8){bumps++;legB++;score-=50;toast('Bump! −50');shake=10;snd(120,.25,'square',.12,45)}lastHit=t;return}
-  if(kerb&&!wasKerb){kerbs++;legK++;score-=10;toast('Kerb strike −10');shake=5;car.v*=.7;snd(180,.12,'triangle',.1,90)}
+  if(kerb&&!wasKerb){kerbs++;legK++;score-=10;toast('Kerb strike −10');shake=5;car.v*=.7;snd(240,.08,'square',.14);snd(140,.12,'triangle',.1,80)}
   wasKerb=kerb>0;
 }
 function setInd(d){ind=ind===d?0:d;indArm=false;snd(1500,.03,'square',.02)}
