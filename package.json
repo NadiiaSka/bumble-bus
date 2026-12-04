@@ -1,0 +1,17 @@
+{
+  "name": "bumble-bus",
+  "version": "1.0.0",
+  "description": "Minibus driving practice game",
+  "type": "module",
+  "main": "src/js/main.js",
+  "scripts": {
+    "dev": "python -m http.server 8000 --directory . && open http://localhost:8000/src",
+    "build": "node tools/build.js",
+    "lint": "eslint src/js --fix",
+    "test": "jest"
+  },
+  "keywords": ["game", "minibus", "driving-simulator", "canvas"],
+  "author": "NadiiaSka",
+  "license": "MIT",
+  "devDependencies": {}
+}

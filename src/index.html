@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Minibus Driving Practice</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles/main.css">
+</head>
+<body>
+<header>
+<h1>Route 7 <span>minibus</span> practice</h1>
+<p>Drive a 7-metre minibus around a toy city. Take the roundabout, pull into each bus bay, and watch how the wheels and overhangs really move.</p>
+</header>
+<div class="bar top-bar" id="topbar">
+<button data-opt="tracks" aria-pressed="true">Tyre tracks<kbd>T</kbd></button>
+<button data-opt="circle" aria-pressed="true">Turning circle<kbd>C</kbd></button>
+<button data-opt="wheels" aria-pressed="true">Show wheels<kbd>X</kbd></button>
+<button data-opt="rot" aria-pressed="true">Bus-up view<kbd>V</kbd></button>
+<button data-opt="sound" aria-pressed="true">Sound<kbd>M</kbd></button>
+<button id="zin">Zoom in<kbd>+</kbd></button>
+<button id="zout">Zoom out<kbd>−</kbd></button>
+<button id="clr">Clear tracks</button>
+<button id="sideBtn">Driving on the left</button>
+<button id="rst">Back to last stop<kbd>R</kbd></button>
+</div>
+<main>
+<div class="game" id="game">
+<canvas id="cv"></canvas>
+<div class="hud" id="mission"><small>Next stop <b id="nsNum">1</b> of 8</small><strong id="nsName">Library</strong><span id="nsDist">–</span><em id="nsHint">Follow the orange arrow</em></div>
+<div class="hud" id="stats"><div><b id="sc">0</b><small>Score</small></div><div><b id="ob">0</b><small>On board</small></div><div><b id="kb">0</b><small>Kerbs</small></div><div><b id="bp">0</b><small>Bumps</small></div></div>
+<div class="hud" id="dash"><canvas id="wheel" width="160" height="160"></canvas><div><b id="spd">0</b><small>km/h<span id="gear">D</span></small><span id="wdeg">Wheels 0°</span><span id="trad">Going straight</span></div></div>
+<canvas id="mini" class="hud" width="240" height="180"></canvas>
+<div id="toast"></div>
+<div class="touch" id="tl"><button data-k="left" aria-label="Steer left">◀</button><button data-k="right" aria-label="Steer right">▶</button></div>
+<div class="touch" id="tr"><button data-k="down">Brake</button><button data-k="up">Go</button></div>
+<div id="intro"><div class="card"><h2 id="inT">Ready to drive?</h2><p id="inP">Arrow keys or WASD to drive. Hold ↓ when stopped to reverse. Pull fully into the yellow bay, stop straight, and hold still while passengers board.</p><button class="btn" id="go">Start driving</button></div></div>
+</div>
+
+<details class="help">
+<summary aria-label="Controls and minibus information" title="Controls and minibus information">?</summary>
+<div class="help-content">
+<div class="info">
+<section><h2>Controls</h2><ul>
+<li><kbd>↑</kbd> accelerate, <kbd>↓</kbd> brake, then reverse once stopped</li>
+<li><kbd>←</kbd><kbd>→</kbd> turn the steering wheel; it self-centres when you let go</li>
+<li><kbd>Space</kbd> hard brake &nbsp; <kbd>H</kbd> horn &nbsp; <kbd>P</kbd> pause</li>
+<li><kbd>Q</kbd> <kbd>E</kbd> left / right indicator (cancels after the turn)</li>
+<li>On a phone or tablet, use the round buttons on screen</li></ul></section>
+<section><h2>Your minibus</h2><dl id="spec"></dl></section>
+</div>
+</div>
+</details>
+
+<div class="info">
+<section><h2>What to watch</h2><ul>
+<li><span class="sw" style="background:#3a86ff"></span>Front wheels and <span class="sw" style="background:#ff6b35"></span>rear wheels follow different lines. The rear cuts inside the turn, so turn in later than in a car.</li>
+<li><span class="sw" style="background:#f72585"></span>Body corners: the rear overhang swings outward on a sharp turn. Check it near kerbs and parked cars.</li>
+<li>At the roundabout, give way to the right (or left when driving on the right). The brick apron is there for long vehicles, so you can run over it.</li>
+<li>Bonus points: signal toward the kerb, finish parallel, and stop within 30 cm of the bay kerb.</li></ul></section>
+<section><h2>Stop log</h2><ul id="log"><li class="note">No stops yet. Your first is the Library.</li></ul></section>
+</div>
+</main>
+
+<script type="module" src="js/main.js"></script>
+</body>
+</html>
