@@ -142,10 +142,10 @@ const $=id=>document.getElementById(id);
 const D2R=Math.PI/180,M=12,WW=3200,WH=2400,HW=48,SW=60,FR=72,BD=28,BL=180,BT=50;
 const RB={x:1900,y:1200,ro:190,ra:125,ri:95,rf:60};
 const SMALL_RBS=[
-  {x:1000,y:700,ro:85,ra:55,ri:40,rf:30},
-  {x:2500,y:700,ro:85,ra:55,ri:40,rf:30},
-  {x:1000,y:1200,ro:85,ra:55,ri:40,rf:30},
-  {x:2500,y:1200,ro:85,ra:55,ri:40,rf:30}
+  {x:1000,y:700,ro:110,ra:70,ri:48,rf:35},
+  {x:2500,y:700,ro:110,ra:70,ri:48,rf:35},
+  {x:1000,y:1200,ro:110,ra:70,ri:48,rf:35},
+  {x:2500,y:1200,ro:110,ra:70,ri:48,rf:35}
 ];
 const SEG=[[250,250,2950,250],[250,1200,2950,1200],[250,2150,2950,2150],[250,700,1900,700],[250,250,250,2150],[1000,250,1000,2150],[1900,250,1900,2150],[2950,250,2950,2150],[2500,1200,2500,2150]];
 const BUS={L:4.3,fo:1.0,ro:1.7,w:2.1,tr:1.8,max:38*D2R};
@@ -319,7 +319,7 @@ function logic(dt){
   let da=car.th-s.a;da=Math.atan2(Math.sin(da),Math.cos(da));
   const inBay=Math.abs(along)<=BL/2-(xf-xr)/2+7&&lat>=52&&Math.abs(da)<12*D2R;
   if(!board){
-    if(inBay&&Math.abs(car.v)<.15&&!wasKerb){dockT+=dt;if(dockT>.5){const gap=((HW+BD)-(lat+hwB))/M;board={t:0,n:s.pax.length,off:Math.min(onboard,Math.random()*4|0),gap,ang:Math.abs(da)/D2R,sig:t-lastInd[-side]<8};snd(660,.12);toast('Doors open — boarding')}}else dockT=0;
+    if(inBay&&Math.abs(car.v)<.15&&!wasKerb){dockT+=dt;if(dockT>.5){const gap=((HW+BD)-(lat+hwB))/M;board={t:0,n:s.pax.length,off:Math.min(onboard,Math.random()*4|0),pax:s.pax,gap,ang:Math.abs(da)/D2R,sig:t-lastInd[-side]<8};snd(660,.12);toast('Doors open — boarding')}}else dockT=0;
   }else{
     if(Math.abs(car.v)>.2){board=null;dockT=0;toast('You moved — doors closed');return}
     board.t+=dt;if(board.t>=.5+board.n*.55+1)completeStop()}
@@ -383,8 +383,9 @@ function draw(dt){
   // passengers
   for(const st of STOPS){if(Math.hypot(st.x-cam.x,st.y-cam.y)>1400)continue;
     st.pax.forEach((p,i)=>{let[x,y]=loc(st,40+i*14,-side*(HW+BD+9)),al=1;
-      if(board&&st===s){const f=Math.max(0,Math.min(1,(board.t-.5-i*.55)/.8)),[dx,dy]=toW(40,-side*hwB);if(f>=1)return;x+=(dx-x)*f;y+=(dy-y)*f}
+      if(board&&st===s){const f=Math.max(0,Math.min(1,(board.t-.5-i*.55)/.8)),[dx,dy]=toW(40,-side*hwB);if(f>=1)return;x+=(dx-x)*f;y+=(dy-y)*f;al=1-Math.max(0,f-.7)/.3}
       person(ctx,x,y,p,al)})}
+  if(board){const[dx,dy]=toW(40,-side*(hwB+2)),[ox,oy]=toW(40,-side*(hwB+46));for(let j=0;j<board.n-board.off;j++){const f=(board.t-.5-j*.55)/.8;if(f<0||f>1)continue;person(ctx,dx+(ox-dx)*f+j*6,dy+(oy-dy)*f,board.pax[board.off+j],1-Math.max(0,f-.7)/.3)}}
   if(board){const[dx,dy]=toW(40,-side*(hwB+2)),[ox,oy]=toW(40,-side*(hwB+46));for(let j=0;j<board.off;j++){const f=(board.t-.3-j*.4)/1.1;if(f<0||f>1)continue;person(ctx,dx+(ox-dx)*f+j*6,dy+(oy-dy)*f,{k:SKIN[j%5],sh:SHIRT[(j+3)%6]},1-Math.max(0,f-.7)/.3)}}
   // tracks
   if(opt.tracks){const col=['#3a86ff','#3a86ff','#ff6b35','#ff6b35','#f72585','#f72585','#f72585','#f72585'];
